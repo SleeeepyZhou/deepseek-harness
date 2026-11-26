@@ -52,6 +52,8 @@ interface HarnessOptions {
   readonly locked?: ReadonlySet<SessionId>
   /** Declared presets whose activation failed. */
   readonly broken?: ReadonlySet<string>
+  /** Declared presets whose definition was replaced after a blank bound them: a repeated selection recomposes. */
+  readonly replaced?: ReadonlySet<string>
   /** Requested presets whose resolution waits for the paired promise. */
   readonly resolving?: ReadonlyMap<string, Promise<void>>
   /** Workspace placement served to `workspaceId` requests. */
@@ -101,6 +103,12 @@ async function harness(options: HarnessOptions = {}) {
           throw new RemoteError('agent-preset/locked', 'This session has already started', {
             sessionId: agent.id, agentPreset,
           })
+        }
+        // Mirrors the registry: a blank that records this preset and already runs the current
+        // definition keeps its composition, so nothing is logged. A replaced definition is a new
+        // revision, and the repeated selection recomposes.
+        if (preset.stateOf(agent.session) === agentPreset && options.replaced?.has(agentPreset) !== true) {
+          return agentPreset
         }
         selections.push({ sessionId: agent.id, agentPreset })
         agent.session.append('agent-preset/selected', { agentPreset })
@@ -290,6 +298,20 @@ describe('session.create reuse of a live blank Session', () => {
 
     expect(reused).toMatchObject({ ok: true, value: { sessionId: 'draft', agentPreset: 'minimal' } })
     expect(selections).toEqual([])
+  })
+
+  it('recomposes a blank Session whose recorded preset was replaced since it bound', async () => {
+    const { remote, selections, presetOf } = await harness({
+      presets: ['standard', 'minimal'], replaced: new Set(['minimal']),
+    })
+    await remote.create({ sessionId: brandString<SessionId>('draft'), agentPreset: 'minimal' })
+
+    const reused = await remote.create({ sessionId: brandString<SessionId>('draft'), agentPreset: 'minimal' })
+
+    expect(reused).toMatchObject({ ok: true, value: { sessionId: 'draft', agentPreset: 'minimal' } })
+    // The recorded id is unchanged, so only the registry can tell the composition is not.
+    expect(selections).toEqual([{ sessionId: 'draft', agentPreset: 'minimal' }])
+    expect(presetOf(brandString<SessionId>('draft'))).toBe('minimal')
   })
 
   it('validates the requested preset before touching the blank Session', async () => {
