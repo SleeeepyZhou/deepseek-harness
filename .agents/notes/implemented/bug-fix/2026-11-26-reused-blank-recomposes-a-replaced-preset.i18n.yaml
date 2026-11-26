@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 2026-11-26-reused-blank-recomposes-a-replaced-preset.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-11-26-reused-blank-recomposes-a-replaced-preset.md
+/agent-note-a-reused-blank-session-recomposes-a-replaced-preset:
+  en: eb20a28e988b4c75
+  zh: c00ba3a1d44e9597
+/agent-note-a-reused-blank-session-recomposes-a-replaced-preset/problem:
+  en: 945ba79dc4135069
+  zh: bc0fdfec65186b0a
+/agent-note-a-reused-blank-session-recomposes-a-replaced-preset/decision:
+  en: 41fd1d2eb1c061ec
+  zh: 21a3d716778a7b34
+/agent-note-a-reused-blank-session-recomposes-a-replaced-preset/alternatives-considered:
+  en: f8a7c9993e10b810
+  zh: a274e70fa0556e9b
+/agent-note-a-reused-blank-session-recomposes-a-replaced-preset/consequences:
+  en: 84f109cefbc29cf7
+  zh: 41c98e623e8da617
